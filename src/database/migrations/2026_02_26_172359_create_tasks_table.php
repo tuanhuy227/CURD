@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
+              $table->string('title')->required();
               $table->text('content')->nullable();
             $table->enum('priority', ['low', 'medium', 'high']);
              $table->date('due_date')->nullable();

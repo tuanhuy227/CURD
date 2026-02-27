@@ -5,16 +5,23 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Project;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\ProjectsImport;
 
 class ProjectController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $query = Project::with('categories');
+        if ($request->filled('search')){
+            $query->where('name', 'like', '%'.$request->search.'%')
+            ->orWhere('description', 'like', '%'.$request->search.'%');
+        }
         return response()->json(
-            Project::with('categories')->paginate(10)
+            $query->paginate(10)
         );
     }
 
@@ -35,7 +42,7 @@ class ProjectController extends Controller
 
         if ($request->hasFile('document_file')) {
             $data['document_file'] =
-                $request->file('document_file')->store('projects');
+                $request->file('document_file')->store('projects', 'public');
         }
 
         $project = Project::create($data);
@@ -44,7 +51,7 @@ class ProjectController extends Controller
             $project->categories()->sync($data['category_ids']);
         }
 
-        return response()->json($project, 201);
+        return response()->json($project->load('categories'), 201);
     }
 
     /**
@@ -72,7 +79,7 @@ class ProjectController extends Controller
 
         if ($request->hasFile('document_file')) {
             $data['document_file'] =
-                $request->file('document_file')->store('projects');
+                $request->file('document_file')->store('projects', 'public');
         }
 
         $project->update($data);
@@ -90,6 +97,15 @@ class ProjectController extends Controller
     public function destroy(Project $project)
     {
         $project->delete();
-        return response()->json(null, 204);
+        return response()->json(null, 200);
+    }
+
+    public function import(Request $request) {
+        $request->validate([
+            'file' => 'required',
+        ]);
+
+        Excel::import(new ProjectsImport, $request->file('file'));
+        return response()->json(['message' => 'Projects imported successfully'],200);
     }
 }

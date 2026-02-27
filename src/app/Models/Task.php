@@ -17,4 +17,18 @@ class Task extends Model
         'due_date',
         'project_id',
     ];
+
+    protected $casts = [
+        'due_date' => 'date',
+    ];
+
+    // n Task - 1 Project
+    public function project(){
+        return $this->belongsTo(Project::class);
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(Attachment::class);
+    }
 }
