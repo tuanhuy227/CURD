@@ -43,14 +43,14 @@ const Navbar = () => {
                   Dashboard
                 </Link>
                 <Link
-                  to="/products"
+                  to="/tasks"
                   className={`px-3 py-2 rounded-md text-sm font-medium ${
-                    isActive('/products')
+                    isActive('/tasks')
                       ? 'bg-blue-700 text-white'
                       : 'text-blue-100 hover:bg-blue-500 hover:text-white'
                   }`}
                 >
-                  Products
+                  Tasks
                 </Link>
                 <Link
                   to="/projects"

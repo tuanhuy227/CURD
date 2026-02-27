@@ -18,7 +18,7 @@ class TaskController extends Controller
             $query->where('title', 'like', '%'.$request->search.'%')
             ->orWhere('content', 'like', '%'.$request->search.'%');
         }
-        return response()->json(Task::with('project', 'attchments')->paginate(10));
+        return response()->json($query->paginate(10));
     }
 
     /**

@@ -18,6 +18,7 @@ const ProjectList = () => {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
   const [categories, setCategories] = useState([]);
+  const [search, setSearch] = useState("");
 
 
   useEffect(() => {
@@ -25,10 +26,10 @@ const ProjectList = () => {
     fetchCategories();
   }, []);
 
-  const fetchProjects = async (page = 1) => {
+  const fetchProjects = async (page = 1, search='') => {
     try {
       setLoading(true);
-      const data = await projectService.getProjects(page);
+      const data = await projectService.getProjects(page, search);
       setProjects(data.data);
       setPagination({
         currentPage: data.current_page,
@@ -119,6 +120,20 @@ const ProjectList = () => {
       <div className="px-4 py-6 sm:px-0">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold text-gray-900">projects</h1>
+          <input
+              type="text"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') fetchProjects(1, e.target.value); }}
+              placeholder="Search categories..."
+              className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button
+              onClick={() => fetchProjects(1, search)}
+              className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-md text-sm"
+            >
+              Search
+            </button>
           <button
             onClick={handleCreate}
             className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"

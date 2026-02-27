@@ -1,6 +1,6 @@
 import api from './api';
 
-export const Taskservice = {
+export const TaskService = {
   // Get all Tasks
   getTasks: async (page = 1, search = '') => {
     const response = await api.get(`/tasks?page=${page}&search=${search}`);
@@ -19,10 +19,10 @@ export const Taskservice = {
     
     // Add text fields
     Object.keys(TaskData).forEach(key => {
-      if (key === 'attachments') {
+      if (key === 'images') {
         // Handle file uploads
-        if (TaskData.attachments && TaskData.attachments.length > 0) {
-          TaskData.attachments.forEach(attachment => {
+        if (TaskData.images && TaskData.images.length > 0) {
+          TaskData.images.forEach(attachment => {
             formData.append('attachments[]', attachment);
           });
         }
@@ -31,7 +31,7 @@ export const Taskservice = {
       }
     });
 
-    const response = await api.post('/Tasks', formData, {
+    const response = await api.post('/tasks', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -46,10 +46,10 @@ export const Taskservice = {
     
     // Add text fields
     Object.keys(TaskData).forEach(key => {
-      if (key === 'attachments') {
+      if (key === 'images') {
         // Handle file uploads
-        if (TaskData.attachments && TaskData.attachments.length > 0) {
-          TaskData.attachments.forEach(attachment => {
+        if (TaskData.images && TaskData.images.length > 0) {
+          TaskData.images.forEach(attachment => {
             formData.append('attachments[]', attachment);
           });
         }

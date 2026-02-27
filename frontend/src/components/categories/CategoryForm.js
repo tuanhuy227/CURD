@@ -6,6 +6,8 @@ import LoadingSpinner from '../common/LoadingSpinner';
 
 const CategoryForm = ({ category, onSave, onCancel }) => {
   const [loading, setLoading] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [previewImages, setPreviewImages] = useState([]);
 
   const {
     register,
@@ -16,9 +18,8 @@ const CategoryForm = ({ category, onSave, onCancel }) => {
   } = useForm({
     defaultValues: {
       name: category?.name || '',
-      slug: category?.slug || '',
       description: category?.description || '',
-      status: category?.status ?? true
+      type: category?.type || '',
     }
   });
 
@@ -39,12 +40,17 @@ const CategoryForm = ({ category, onSave, onCancel }) => {
 
   const onSubmit = async (data) => {
     setLoading(true);
+      const formData = {
+        ...data,
+        images: selectedImages
+      };
+    
     try {
       if (category) {
-        await categoryService.updateCategory(category.id, data);
+        await categoryService.updateCategory(category.id, formData);
         toast.success('Category updated successfully');
       } else {
-        await categoryService.createCategory(data);
+        await categoryService.createCategory(formData);
         toast.success('Category created successfully');
       }
       
@@ -54,6 +60,25 @@ const CategoryForm = ({ category, onSave, onCancel }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+    const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setSelectedImages(files);
+
+    // Create preview URLs
+    const previews = files.map(file => ({
+      file,
+      url: URL.createObjectURL(file)
+    }));
+    setPreviewImages(previews);
+  };
+
+  const removeImage = (index) => {
+    const newImages = selectedImages.filter((_, i) => i !== index);
+    const newPreviews = previewImages.filter((_, i) => i !== index);
+    setSelectedImages(newImages);
+    setPreviewImages(newPreviews);
   };
 
   return (
@@ -75,49 +100,80 @@ const CategoryForm = ({ category, onSave, onCancel }) => {
 
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Slug
-        </label>
-        <input
-          {...register('slug', { 
-            required: 'Slug is required',
-            pattern: {
-              value: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-              message: 'Slug must be lowercase letters, numbers, and hyphens only'
-            }
-          })}
-          type="text"
-          className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-          placeholder="category-slug"
-        />
-        {errors.slug && (
-          <p className="mt-1 text-sm text-red-600">{errors.slug.message}</p>
-        )}
-        <p className="mt-1 text-sm text-gray-500">
-          This will be used in URLs. It should be unique and URL-friendly.
-        </p>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
           Description
         </label>
-        <textarea
+        <input
           {...register('description')}
-          rows={4}
+          type="text"
           className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
           placeholder="Enter category description (optional)"
         />
       </div>
 
       <div className="flex items-center">
-        <input
-          {...register('status')}
-          type="checkbox"
-          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-        />
-        <label className="ml-2 block text-sm text-gray-900">
-          Active
+        <select
+          {...register('type')}
+          className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="internal">internal</option>
+          <option value="external">external</option>
+        </select>
+      </div>
+
+       <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Task Images
         </label>
+        <input
+          type="file"
+          multiple
+          accept="image/*"
+          onChange={handleImageChange}
+          className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+        />
+        
+        {/* Image Previews */}
+        {previewImages.length > 0 && (
+          <div className="mt-4">
+            <p className="text-sm font-medium text-gray-700 mb-2">Image Previews:</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {previewImages.map((preview, index) => (
+                <div key={index} className="relative">
+                  <img
+                    src={preview.url}
+                    alt={`Preview ${index + 1}`}
+                    className="h-24 w-24 object-cover rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(index)}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Existing Images (for edit mode) */}
+        {category && category.icon_url && (
+          <div className="mt-4">
+            <p className="text-sm font-medium text-gray-700 mb-2">Current Images:</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              
+                <div className="relative">
+                  <img
+                    src={`${category.icon_url}`}
+                    alt={`Current ${ 1}`}
+                    className="h-24 w-24 object-cover rounded-lg"
+                  />
+                </div>
+              
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-end space-x-4">

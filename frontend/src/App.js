@@ -18,7 +18,7 @@ import Login from './components/auth/Login';
 import Register from './components/auth/Register';
 
 // Feature Components
-import ProductList from './components/products/ProductList';
+import TaskList from './components/tasks/TaskList';
 import CategoryList from './components/categories/CategoryList';
 import ProjectList from './components/projects/ProjectList';
 
@@ -72,11 +72,11 @@ function App() {
             />
             
             <Route 
-              path="/products" 
+              path="/Tasks" 
               element={
                 <ProtectedRoute>
                   <Layout>
-                    <ProductList />
+                    <TaskList />
                   </Layout>
                 </ProtectedRoute>
               } 
