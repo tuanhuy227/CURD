@@ -32,7 +32,7 @@ class TaskController extends Controller
             'priority' => 'required|in:low,medium,high',
             'due_date' => 'nullable|date',
             'project_id' => 'required|exists:projects,id',
-            'attachments.*' => 'nullable|file'
+            'attachments.*' => 'nullable'
         ]);
 
         $task = Task::create($data);
@@ -74,7 +74,7 @@ class TaskController extends Controller
             'priority' => 'in:low,medium,high',
             'due_date' => 'nullable|date',
             'project_id' => 'exists:projects,id',
-            'attachments.*' => 'nullable|file'
+            'attachments.*' => 'nullable'
         ]);
 
            $task->fill($data)->save();

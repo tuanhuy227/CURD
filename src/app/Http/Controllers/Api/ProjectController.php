@@ -36,7 +36,7 @@ class ProjectController extends Controller
             'status' => 'required|in:planning,in_progress,completed',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
-            'document_file' => 'nullable|file',
+            'document_file' => 'nullable',
             'category_ids' => 'array'
         ]);
 
@@ -73,14 +73,11 @@ class ProjectController extends Controller
             'name' => 'string',
             'description' => 'string',
             'status' => 'in:planning,in_progress,completed',
-            'document_file' => 'file',
+            'document_file' => 'nullable',
             'category_ids' => 'array'
         ]);
 
-        if ($request->hasFile('document_file')) {
-            $data['document_file'] =
-                $request->file('document_file')->store('projects', 'public');
-        }
+        if($request->hasFile('document_file')) $data['document_file'] = $request->file('document_file')->store('projects', 'public');
 
         $project->update($data);
 

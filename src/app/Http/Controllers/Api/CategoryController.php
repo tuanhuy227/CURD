@@ -15,8 +15,7 @@ class CategoryController extends Controller
     {
         $query = Category::query();
         if ($request->filled('search')){
-            $query->where('name', 'like', '%'.$request->search.'%')
-            ->orWhere('description', 'like', '%'.$request->search.'%');
+            $query->where('name', 'like', '%'.$request->search.'%')->orWhere('description', 'like', '%'.$request->search.'%');
         }
 
         return response()->json($query->paginate(10));
@@ -34,10 +33,7 @@ class CategoryController extends Controller
         'icon' => 'nullable|file'
     ]);
 
-    if ($request->hasFile('icon')) {
-        $data['icon'] =
-            $request->file('icon')->store('categories', 'public');
-    }
+    if($request->hasFile('icon')) $data['icon'] = $request->file('icon')->store('categories', 'public');
 
     $category = Category::create($data);
 
@@ -66,9 +62,7 @@ class CategoryController extends Controller
             'icon' => 'nullable|file'
         ]);
 
-        if ($request->hasFile('icon')) {
-            $data['icon']  = $request->file('icon')->store('categories', 'public');
-        };
+        if($request->hasFile('icon')) $data['icon'] = $request->file('icon')->store('categories', 'public');
 
         $category->update($data);
 

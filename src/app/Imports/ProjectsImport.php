@@ -16,11 +16,11 @@ class ProjectsImport implements ToModel, WithHeadingRow
     public function model(array $row)
     {
         return new Project([
-            'name'        => $row['name'],
-            'description' => $row['description'],
-            'status'      => $row['status'],
-            'start_date'  => $row['start_date'],
-            'end_date'    => $row['end_date'],
-        ]);
+            'name'        => trim($row['name']),
+            'description' => trim($row['description']),
+            'status'      => trim($row['status']),
+            'start_date'  => trim($row['start_date']),
+            'end_date'    => trim($row['end_date']),
+    ]);
     }
 }

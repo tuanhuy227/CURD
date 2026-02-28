@@ -17,7 +17,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('projects', ProjectController::class);
     Route::apiResource('tasks', TaskController::class);
     Route::apiResource('categories', CategoryController::class);
-    Route::apiResource('attachments', AttachmentController::class);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/projects/import', [ProjectController::class, 'import']);
